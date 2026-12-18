@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Vole</string>
+    <string name="brand_subtitle">Canlı Skorlar, Spor Haberleri ve Maç Sohbeti</string>
+    <string name="tab_matches">Maçlar</string>
+    <string name="tab_news">Haberler</string>
+    <string name="tab_chat">Sohbet</string>
+    <string name="tab_profile">Profil</string>
+</resources>

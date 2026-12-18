@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Niveri — Kurucu Banka Çekimi ve Elmas Sistemi</title>
+  <style>
+    :root {
+      --bg-top: #e0f2fe;
+      --bg-bottom: #ede9fe;
+      --card: rgba(255, 255, 255, 0.94);
+      --ink: #1e293b;
+      --muted: #64748b;
+      --blue: #38bdf8;
+      --blue-dark: #0284c7;
+      --purple: #8b5cf6;
+      --purple-dark: #6d28d9;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --border: rgba(139, 92, 246, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .cloud-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(26px);
+      opacity: 0.65;
+    }
+
+    .orb-1 {
+      width: 350px;
+      height: 350px;
+      top: -80px;
+      left: -80px;
+      background: radial-gradient(circle, #7dd3fc 0%, #bae6fd 70%, transparent 100%);
+    }
+
+    .orb-2 {
+      width: 420px;
+      height: 420px;
+      top: 10%;
+      right: -110px;
+      background: radial-gradient(circle, #c4b5fd 0%, #ddd6fe 70%, transparent 100%);
+    }
+
+    .orb-3 {
+      width: 320px;
+      height: 320px;
+      bottom: -70px;
+      left: 20%;
+      background: radial-gradient(circle, #a5f3fc 0%, #e9d5ff 75%, transparent 100%);
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(109, 40, 217, 0.06);
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.86);
+      border-radius: 50%;
+    }
+
+    .cloud-a {
+      width: 165px;
+      height: 50px;
+      top: 52px;
+      left: 8%;
+    }
+    .cloud-a::before {
+      width: 70px;
+      height: 70px;
+      top: -34px;
+      left: 24px;
+    }
+    .cloud-a::after {
+      width: 54px;
+      height: 54px;
+      top: -22px;
+      right: 24px;
+    }
+
+    .cloud-b {
+      width: 145px;
+      height: 44px;
+      bottom: 65px;
+      right: 7%;
+    }
+    .cloud-b::before {
+      width: 62px;
+      height: 62px;
+      top: -28px;
+      left: 22px;
+    }
+    .cloud-b::after {
+      width: 46px;
+      height: 46px;
+      top: -18px;
+      right: 20px;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 16px 44px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 12px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 28px rgba(79, 70, 229, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(109, 40, 217, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 21px;
+      background: linear-gradient(90deg, var(--blue-dark), var(--purple-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .owner-tag {
+      background: linear-gradient(90deg, #dcfce7, #e0f2fe);
+      color: #0f766e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 118, 110, 0.2);
+    }
+
+    .treasury-tag {
+      background: linear-gradient(90deg, #fef3c7, #ede9fe);
+      color: #6d28d9;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(139, 92, 246, 0.28);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--purple) 100%);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(109, 40, 217, 0.2);
+    }
+
+    .btn-paid {
+      background: linear-gradient(135deg, #f59e0b 0%, #8b5cf6 100%);
+      color: #fff;
+    }
+
+    .btn-soft {
+      background: #eef2ff;
+      color: var(--purple-dark);
+    }
+
+    .btn-ok {
+      background: #dcfce7;
+      color: var(--ok);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      background: #1e1b4b;
+      border-radius: 44px;
+      padding: 13px;
+      box-shadow: 0 24px 60px rgba(30, 27, 75, 0.24);
+      border: 3px solid rgba(255, 255, 255, 0.75);
+    }
+
+    .phone-screen {
+      background: linear-gradient(180deg, #f0f9ff 0%, #f5f3ff 100%);
+      border-radius: 34px;
+      overflow: hidden;
+      min-height: 760px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .notch {
+      width: 128px;
+      height: 22px;
+      background: #1e1b4b;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+      margin: 0 auto 6px;
+    }
+
+    .phone-header {
+      padding: 6px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.14);
+      background: rgba(255, 255, 255, 0.85);
+    }
+
+    .phone-title {
+      font-weight: 800;
+      font-size: 15.5px;
+      color: var(--purple-dark);
+    }
+
+    .mode-chip {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: var(--blue-dark);
+    }
+
+    .phone-body {
+      padding: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      max-height: 710px;
+    }
+
+    .info-toast {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+      border-radius: 14px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .warn-toast {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      border-radius: 14px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .story-bar {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .story-item {
+      flex: 0 0 auto;
+      width: 62px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .story-ring {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 4px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: grid;
+      place-items: center;
+    }
+
+    .story-ring.add-ring {
+      background: linear-gradient(135deg, #bae6fd, #ddd6fe);
+    }
+
+    .story-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--purple-dark);
+    }
+
+    .story-inner img,
+    .story-inner video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .story-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tabs-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(224, 242, 254, 0.9);
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--purple-dark);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .field {
+      margin-bottom: 8px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: #334155;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 8px 11px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .avatar-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1.5px dashed #a78bfa;
+      border-radius: 16px;
+      padding: 7px 10px;
+    }
+
+    .avatar-preview {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #bae6fd, #ddd6fe);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-weight: 800;
+      color: var(--purple-dark);
+      flex-shrink: 0;
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pref-box {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(139, 92, 246, 0.18);
+      border-radius: 18px;
+      padding: 9px 11px;
+    }
+
+    .pref-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .me-ident {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pref-note {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .public-500-box {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      font-size: 10.5px;
+    }
+
+    .phone-nav-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .nav-pill {
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(135deg, var(--blue-dark), var(--purple));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .chat-stream {
+      flex: 1;
+      min-height: 195px;
+      max-height: 235px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid #e2e8f0;
+    }
+
+    .bubble {
+      max-width: 86%;
+      background: #fff;
+      border: 1px solid #ede9fe;
+      border-radius: 16px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+
+    .bubble.mine {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #e0f2fe 0%, #ede9fe 100%);
+    }
+
+    .bubble.gift-bubble {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .bubble-who {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .send-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .send-row input {
+      flex: 1;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      background: #fff;
+      outline: none;
+    }
+
+    .dm-contact-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .dm-chip {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dm-chip.selected {
+      background: linear-gradient(135deg, var(--blue-dark), var(--purple));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .pack-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .pack-card {
+      background: #fff;
+      border: 1px solid #ddd6fe;
+      border-radius: 15px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pack-card.featured {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
+      border-color: #8b5cf6;
+    }
+
+    .pack-diamonds {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--purple-dark);
+    }
+
+    .pack-price {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--blue-dark);
+    }
+
+    .gift-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .gift-btn {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 7px 5px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .gift-btn:hover {
+      border-color: var(--purple);
+      background: #f5f3ff;
+    }
+
+    .feed-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 11px 12px;
+    }
+
+    .feed-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .feed-author {
+      font-weight: 700;
+      color: var(--purple-dark);
+    }
+
+    .feed-text {
+      font-size: 12.5px;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .feed-media {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .like-btn {
+      border: 1px solid #bae6fd;
+      background: #f0f9ff;
+      color: var(--blue-dark);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .side-panel {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(79, 70, 229, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .treasury-panel {
+      background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
+      border: 1px solid #c4b5fd;
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .treasury-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .treasury-amount {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--purple-dark);
+    }
+
+    .withdraw-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #ddd6fe;
+      border-radius: 16px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .withdraw-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr auto;
+      gap: 7px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .withdraw-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .withdraw-grid input {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      background: #fff;
+      outline: none;
+    }
+
+    .ledger-list {
+      max-height: 145px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+
+    .ledger-row {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 6px 9px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-sec-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .count-pill {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #e0f2fe, #ede9fe);
+      color: var(--purple-dark);
+      font-weight: 700;
+    }
+
+    .people-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 11px;
+    }
+
+    .person-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .person-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .person-id {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .person-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #bae6fd, #ddd6fe);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--purple-dark);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .person-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .person-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .status-dot {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .online {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .offline {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .open-box {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    .err {
+      color: var(--danger);
+      font-size: 11.5px;
+      min-height: 16px;
+      margin-bottom: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-card {
+      max-width: 400px;
+      width: 100%;
+      background: #fff;
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-card h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: var(--purple-dark);
+    }
+
+    .modal-card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .choice-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .choice-btn {
+      flex: 1;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .choice-btn.selected {
+      border-color: var(--purple);
+      background: #f5f3ff;
+      color: var(--purple-dark);
+    }
+
+    .story-viewer-media {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: 18px;
+      background: #0f172a;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="cloud-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="cloud cloud-a"></div>
+    <div class="cloud cloud-b"></div>
+  </div>
+
+  <input type="file" id="galleryAvatarInput" accept="image/*" style="display:none;" />
+  <input type="file" id="galleryStoryInput" accept="image/*,video/*" style="display:none;" />
+  <input type="file" id="galleryPostMediaInput" accept="image/*,video/*" style="display:none;" />
+
+  <div class="page">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="logo-circle">N</div>
+        <div>
+          <h1>Niveri</h1>
+          <p>Kurucu banka çekimi · Elmas paketleri · Hediye gönderme · Geri ödeme yapılmaz</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <span class="treasury-tag" id="topTreasuryBadge">Kurucu Kasası: 0 TL</span>
+        <span class="owner-tag" id="ownerBadge">Kurucu Modu: Açık (Ücretsiz)</span>
+        <button class="btn btn-soft" id="toggleOwnerBtn" type="button">Kurucu Modu: Açık</button>
+        <button class="btn btn-soft" id="logoutBtn" type="button" style="display:none;">Çıkış Yap</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="notch"></div>
+          <div class="phone-header">
+            <span class="phone-title">Niveri</span>
+            <span class="mode-chip" id="diamondBadge">💎 0 Elmas</span>
+          </div>
+
+          <div class="phone-body" id="authView">
+            <div class="info-toast" id="authToast"></div>
+            <h2 style="font-size:17px;">Niveri Hesap ve Giriş</h2>
+            <p style="font-size:12px; color:var(--muted);">
+              Kayıt olunca hesabın kalıcı kaydedilir; ardından Gmail veya telefon numaran ile giriş yapabilirsin. Özel bilgilerin kimseye gösterilmez.
+            </p>
+
+            <div class="tabs-2">
+              <button class="tab-btn active" id="modeLoginTab" type="button">Giriş Yap</button>
+              <button class="tab-btn" id="modeRegisterTab" type="button">Kayıt Ol</button>
+            </div>
+
+            <form id="loginForm">
+              <div class="field">
+                <label for="loginContact">Gmail veya Telefon Numarası</label>
+                <input id="loginContact" type="text" placeholder="ornek@gmail.com veya 05xx..." required />
+              </div>
+              <div class="err" id="loginErr"></div>
+              <button class="btn btn-primary" style="width:100%;" type="submit">Giriş Yap</button>
+            </form>
+
+            <form id="registerForm" style="display:none;">
+              <div class="field">
+                <label>Profil Resmi (Galeriden Seç)</label>
+                <div class="avatar-picker">
+                  <div class="avatar-preview" id="regAvatarPreview">?</div>
+                  <div style="flex:1;">
+                    <button class="btn btn-soft" id="pickRegAvatarBtn" type="button">Galeriden Resim Seç</button>
+                    <div style="font-size:11px; color:var(--muted); margin-top:3px;" id="regAvatarName">Seçilmedi</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="regName">Ad veya Rumuz</label>
+                <input id="regName" type="text" placeholder="Örn: Deniz, Elif, Mert..." required />
+              </div>
+
+              <div class="field">
+                <label for="regEmail">Gmail Adresi (Gizli tutulur, ekranda görünmez)</label>
+                <input id="regEmail" type="email" placeholder="ornek@gmail.com" required />
+              </div>
+
+              <div class="field">
+                <label for="regPhone">Telefon Numarası (Gizli tutulur, ekranda görünmez)</label>
+                <input id="regPhone" type="tel" placeholder="05xx xxx xx xx" required />
+              </div>
+
+              <div class="field">
+                <label for="regGender">Cinsiyet</label>
+                <select id="regGender">
+                  <option value="Kadın">Kadın (Tercih değiştirme ücretsiz)</option>
+                  <option value="Erkek">Erkek</option>
+                  <option value="Belirtilmedi">Belirtilmedi</option>
+                </select>
+              </div>
+
+              <div class="err" id="regErr"></div>
+              <button class="btn btn-primary" style="width:100%;" type="submit">Hesabı Kaydet ve Giriş Ekranına Geç</button>
+            </form>
+          </div>
+
+          <div class="phone-body" id="phoneAppView" style="display:none;">
+            <div class="info-toast" id="appToast"></div>
+            <div class="warn-toast" id="appWarn"></div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-size:12px; font-weight:800; color:var(--purple-dark);">Hikâyeler (Story)</span>
+                <button class="btn btn-soft" id="addStoryBtn" type="button" style="padding:3px 9px; font-size:11px;">+ Story (Galeri)</button>
+              </div>
+              <div class="story-bar" id="storyBar"></div>
+            </div>
+
+            <div class="pref-box">
+              <div class="pref-top">
+                <div class="me-ident">
+                  <div class="mini-avatar" id="meMiniAvatar">N</div>
+                  <div>
+                    <div id="meSummary">Kullanıcı</div>
+                    <div style="font-size:10.5px; color:var(--muted);" id="meFollowerInfo">Takipçi: 0 / 500 · 💎 0 Elmas</div>
+                  </div>
+                </div>
+                <button class="btn btn-paid" id="openPrefModalBtn" type="button" style="padding:5px 9px; font-size:10.5px;">
+                  Tercih
+                </button>
+              </div>
+              <div class="pref-note" id="prefDesc"></div>
+
+              <div class="public-500-box">
+                <span id="public500Status">500 takipçide 1 ay ücretsiz</span>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <button class="btn btn-soft" id="sim500Btn" type="button" style="padding:3px 8px; font-size:10.5px;">+100 Takipçi</button>
+                  <button class="btn btn-ok" id="togglePublic500Btn" type="button" style="padding:3px 8px; font-size:10.5px;" disabled>Herkese Aç: Kapalı</button>
+                  <button class="btn btn-soft" id="toggleLakeModeBtn" type="button" style="padding:3px 8px; font-size:10.5px;" disabled>Gölünce: Kapalı</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="phone-nav-4">
+              <button class="nav-pill active" id="navChat" type="button">Sohbet</button>
+              <button class="nav-pill" id="navDm" type="button">Mesajlar</button>
+              <button class="nav-pill" id="navMarket" type="button">Elmas/Hediye</button>
+              <button class="nav-pill" id="navFeed" type="button">Paylaşım</button>
+            </div>
+
+            <div id="chatTab" style="display:flex; flex-direction:column; gap:8px; flex:1;">
+              <div class="chat-stream" id="chatStream"></div>
+              <form class="send-row" id="chatForm">
+                <input id="chatText" type="text" placeholder="Genel sohbete yaz..." autocomplete="off" />
+                <button class="btn btn-primary" id="chatSendBtn" type="submit" style="padding:8px 12px;">Gönder</button>
+              </form>
+            </div>
+
+            <div id="dmTab" style="display:none; flex-direction:column; gap:8px; flex:1;">
+              <div style="font-size:11.5px; font-weight:700; color:var(--purple-dark);">Özel Mesaj Kişisi Seç:</div>
+              <div class="dm-contact-bar" id="dmContactBar"></div>
+              <div class="chat-stream" id="dmStream"></div>
+              <form class="send-row" id="dmForm">
+                <input id="dmText" type="text" placeholder="Seçili kişiye özel mesaj yaz..." autocomplete="off" />
+                <button class="btn btn-primary" id="dmSendBtn" type="submit" style="padding:8px 12px;">Gönder</button>
+              </form>
+            </div>
+
+            <div id="marketTab" style="display:none; flex-direction:column; gap:9px;">
+              <div class="open-box" style="background:#fef2f2; border-color:#fecaca; color:#991b1b; font-size:11px;">
+                <strong>Uyarı:</strong> Yanlış alan kişilere ve hatalı işlemlere <strong>geri ödeme yapılmayacaktır</strong>. Yüklenen tutarlar kurucu hesabına aktarılır.
+              </div>
+
+              <div style="font-size:12px; font-weight:800; color:var(--purple-dark);">Elmas Satın Al</div>
+              <div class="pack-grid" id="diamondPackGrid"></div>
+
+              <form id="redeemCodeForm" class="pref-box">
+                <label for="diamondCodeInput" style="display:block; font-size:11.5px; font-weight:800; color:var(--purple-dark); margin-bottom:5px;">
+                  Elmas Kodu Ekle (Test kodları: NIV400, NIV800, NIV1500, NIV2500, NIV5000)
+                </label>
+                <div class="send-row">
+                  <input id="diamondCodeInput" type="text" placeholder="Elmas kodunu gir..." autocomplete="off" />
+                  <button class="btn btn-primary" type="submit" style="padding:7px 12px;">Kodu Ekle</button>
+                </div>
+              </form>
+
+              <div class="pref-box">
+                <div style="font-size:12px; font-weight:800; color:var(--purple-dark); margin-bottom:6px;">
+                  Birbirine Hediye Gönder
+                </div>
+                <div class="field" style="margin-bottom:7px;">
+                  <label for="giftTargetSelect">Hediye Gönderilecek Kişi</label>
+                  <select id="giftTargetSelect"></select>
+                </div>
+                <div class="gift-grid" id="giftButtonsGrid"></div>
+              </div>
+            </div>
+
+            <div id="feedTab" style="display:none; flex-direction:column; gap:9px;">
+              <form id="postForm">
+                <div class="field" style="margin-bottom:6px;">
+                  <textarea id="postText" rows="2" placeholder="Paylaşım yaz veya galeriden resim/video ekle..."></textarea>
+                </div>
+                <div style="display:flex; gap:6px; align-items:center; margin-bottom:7px;">
+                  <button class="btn btn-soft" id="pickPostMediaBtn" type="button">Galeriden Resim/Video</button>
+                  <span id="postMediaLabel" style="font-size:11px; color:var(--muted);">Seçilmedi</span>
+                </div>
+                <button class="btn btn-primary" id="postSendBtn" style="width:100%;" type="submit">Paylaş</button>
+              </form>
+              <div id="feedList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="treasury-panel">
+          <div class="treasury-head">
+            <div>
+              <div style="font-size:12px; font-weight:800; color:#475569;">Kurucu Kasası (Çekilebilir Tutar)</div>
+              <div class="treasury-amount" id="treasuryBalanceText">0 TL</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-soft" id="generateCodeBtn" type="button">+ Tek Kullanımlık Kod Üret</button>
+              <button class="btn btn-soft" id="requestRefundBtn" type="button">İade Talep Et</button>
+            </div>
+          </div>
+
+          <form class="withdraw-box" id="withdrawBankForm">
+            <div style="font-size:12px; font-weight:800; color:var(--purple-dark);">
+              Biriken Parayı Banka Hesabına Çek
+            </div>
+            <div class="withdraw-grid">
+              <input id="withdrawAmountInput" type="number" min="1" step="1" placeholder="Tutar (TL)" required />
+              <input id="withdrawHolderInput" type="text" placeholder="Hesap Sahibi Ad Soyad" required />
+              <input id="withdrawIbanInput" type="text" placeholder="TR00 0000 0000..." required />
+              <button class="btn btn-paid" type="submit">Bankaya Çek</button>
+            </div>
+            <div style="font-size:11px; color:#64748b;">
+              Çekim yapıldığında kurucu kasasından düşülür ve çekim kaydı oluşturulur. Yanlış alan kişilere geri ödeme yapılmaz.
+            </div>
+          </form>
+
+          <div class="ledger-list" id="treasuryLedger"></div>
+        </div>
+
+        <div>
+          <div class="panel-sec-title">
+            <span>Aktif Kişiler</span>
+            <span class="count-pill" id="activeCount">0 Aktif</span>
+          </div>
+          <div class="people-grid" id="activePeopleGrid"></div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid rgba(139,92,246,0.14);" />
+
+        <div>
+          <div class="panel-sec-title">
+            <span>Kayıt Olan Kişiler</span>
+            <span class="count-pill" id="registeredCount">0 Kayıtlı</span>
+          </div>
+          <div class="people-grid" id="registeredPeopleGrid"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="prefModal">
+    <div class="modal-card">
+      <h3>Sohbet Tercihi</h3>
+      <p id="modalInfoText"></p>
+      <div class="choice-row">
+        <button class="choice-btn selected" data-pref="Karışık" type="button">Karışık</button>
+        <button class="choice-btn" data-pref="Sadece Kız" type="button">Sadece Kız</button>
+        <button class="choice-btn" data-pref="Sadece Erkek" type="button">Sadece Erkek</button>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-soft" id="closeModalBtn" type="button">Vazgeç</button>
+        <button class="btn btn-paid" id="confirmPrefBtn" type="button">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="storyModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="storyViewerTitle">Hikâye</h3>
+        <button class="btn btn-soft" id="closeStoryModalBtn" type="button">Kapat</button>
+      </div>
+      <div id="storyViewerContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "niveri_state_v6";
+    const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+
+    const DIAMOND_PACKAGES = [
+      { id: "p400", diamonds: 400, price: 100, code: "NIV400" },
+      { id: "p800", diamonds: 800, price: 200, code: "NIV800" },
+      { id: "p1500", diamonds: 1500, price: 350, code: "NIV1500" },
+      { id: "p2500", diamonds: 2500, price: 1000, code: "NIV2500" },
+      { id: "p5000", diamonds: 5000, price: 3500, code: "NIV5000" }
+    ];
+
+    const GIFTS = [
+      { id: "rose", name: "Gül", emoji: "🌹", cost: 50 },
+      { id: "coffee", name: "Kahve", emoji: "☕", cost: 120 },
+      { id: "heart", name: "Kalp", emoji: "💜", cost: 250 },
+      { id: "crown", name: "Taç", emoji: "👑", cost: 400 },
+      { id: "shower", name: "Elmas Yağmuru", emoji: "💎", cost: 1000 },
+      { id: "tower", name: "Kraliyet Kulesi", emoji: "🏰", cost: 2500 }
+    ];
+
+    const defaultState = {
+      isOwnerFree: true,
+      ownerBalanceTL: 0,
+      ownerBankDetails: { holder: "", iban: "" },
+      ownerLedger: [],
+      redeemedCodes: [],
+      customCodes: [],
+      currentUserId: null,
+      selectedDmUserId: 1,
+      users: [
+        {
+          id: 1,
+          name: "Selin",
+          email: "selin@gmail.com",
+          phone: "05320001122",
+          gender: "Kadın",
+          pref: "Karışık",
+          active: true,
+          avatar: "",
+          bio: "Kahve ve müzik sohbeti.",
+          followers: 520,
+          freeMonthUntil: Date.now() + ONE_MONTH_MS,
+          publicUnlocked: true,
+          lakeMode: false,
+          followingMe: false,
+          diamonds: 600,
+          giftsReceived: 0
+        },
+        {
+          id: 2,
+          name: "Burak",
+          email: "burak@gmail.com",
+          phone: "05330002233",
+          gender: "Erkek",
+          pref: "Karışık",
+          active: true,
+          avatar: "",
+          bio: "Spor ve oyun.",
+          followers: 145,
+          freeMonthUntil: 0,
+          publicUnlocked: false,
+          lakeMode: false,
+          followingMe: false,
+          diamonds: 400,
+          giftsReceived: 0
+        },
+        {
+          id: 3,
+          name: "Zeynep",
+          email: "zeynep@gmail.com",
+          phone: "05340003344",
+          gender: "Kadın",
+          pref: "Karışık",
+          active: true,
+          avatar: "",
+          bio: "Gezi ve fotoğraf.",
+          followers: 310,
+          freeMonthUntil: 0,
+          publicUnlocked: false,
+          lakeMode: false,
+          followingMe: false,
+          diamonds: 250,
+          giftsReceived: 0
+        }
+      ],
+      stories: [
+        { id: 101, userId: 1, author: "Selin", type: "text-card", caption: "Elmas paketleri ve hediyeler açıldı!", mediaUrl: "" }
+      ],
+      chatMessages: [
+        { who: "Selin (Kadın)", gender: "Kadın", text: "Selam! Artık birbirimize hediye gönderebiliyoruz." },
+        { who: "Burak (Erkek)", gender: "Erkek", text: "400'den 5000 elmasa kadar paketler ve kod ekleme hazır." }
+      ],
+      dmMessages: {
+        1: [{ fromMe: false, senderName: "Selin", text: "Özel mesaj kutusuna hoş geldin." }],
+        2: [],
+        3: []
+      },
+      posts: [
+        { id: 1, userId: 1, author: "Selin", gender: "Kadın", text: "Açık mavi ve mor bulutlu Niveri ekranı!", mediaType: "", mediaUrl: "", likes: 5 },
+        { id: 2, userId: 2, author: "Burak", gender: "Erkek", text: "Hediye gönderince sohbete ve kişiye anında düşüyor.", mediaType: "", mediaUrl: "", likes: 2 }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+    let selectedModalPref = "Karışık";
+    let pendingRegAvatar = "";
+    let pendingPostMedia = null;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showAppInfo(msg) {
+      const info = document.getElementById("appToast");
+      const warn = document.getElementById("appWarn");
+      if (!info || !warn) return;
+      warn.style.display = "none";
+      info.textContent = msg;
+      info.style.display = "block";
+    }
+
+    function showAppWarn(msg) {
+      const info = document.getElementById("appToast");
+      const warn = document.getElementById("appWarn");
+      if (!info || !warn) return;
+      info.style.display = "none";
+      warn.textContent = msg;
+      warn.style.display = "block";
+    }
+
+    function getCurrentUser() {
+      if (!state.currentUserId) return null;
+      return state.users.find((u) => u.id === state.currentUserId) || null;
+    }
+
+    function checkAndGrant500FreeMonth(user) {
+      if (!user) return false;
+      if (user.followers >= 500 && (!user.freeMonthUntil || user.freeMonthUntil <= Date.now())) {
+        user.freeMonthUntil = Date.now() + ONE_MONTH_MS;
+      }
+      return Boolean(user.freeMonthUntil && user.freeMonthUntil > Date.now());
+    }
+
+    function getRemainingFreeDays(user) {
+      if (!user || !user.freeMonthUntil || user.freeMonthUntil <= Date.now()) return 0;
+      return Math.ceil((user.freeMonthUntil - Date.now()) / (24 * 60 * 60 * 1000));
+    }
+
+    function isPrefChangeFreeForUser(u) {
+      if (!u) return state.isOwnerFree;
+      return state.isOwnerFree || u.gender === "Kadın" || checkAndGrant500FreeMonth(u);
+    }
+
+    function recordOwnerIncome(buyerName, packLabel, amountTL) {
+      state.ownerBalanceTL += amountTL;
+      state.ownerLedger.unshift({
+        id: Date.now() + Math.random(),
+        type: "income",
+        text: `${buyerName} · ${packLabel}`,
+        amount: amountTL
+      });
+    }
+
+    function updateOwnerUI() {
+      const me = getCurrentUser();
+      const ownerBadge = document.getElementById("ownerBadge");
+      const toggleOwnerBtn = document.getElementById("toggleOwnerBtn");
+      const confirmPrefBtn = document.getElementById("confirmPrefBtn");
+      const modalInfoText = document.getElementById("modalInfoText");
+
+      document.getElementById("topTreasuryBadge").textContent = `Kurucu Kasası: ${state.ownerBalanceTL} TL`;
+      document.getElementById("treasuryBalanceText").textContent = `${state.ownerBalanceTL} TL`;
+
+      ownerBadge.textContent = state.isOwnerFree ? "Kurucu Modu: Açık (Ücretsiz)" : "Kurucu Modu: Kapalı";
+      toggleOwnerBtn.textContent = state.isOwnerFree ? "Kurucu Modu: Açık" : "Kurucu Modu: Kapalı";
+
+      const freeNow = isPrefChangeFreeForUser(me);
+      if (freeNow) {
+        confirmPrefBtn.textContent = "Ücretsiz Uygula";
+        modalInfoText.innerHTML = "Tercih değişikliği bu hesap için <strong>ücretsiz (0 TL)</strong>. Kadınlara, kurucuya ve 500 takipçide 1 ay ücretsiz hak kazananlara ücretsizdir.";
+      } else {
+        confirmPrefBtn.textContent = "49 TL ile Onayla";
+        modalInfoText.innerHTML = "Varsayılan mod <strong>Karışık</strong>tır. Sadece Kız veya Sadece Erkek seçimi bu hesap için <strong>49 TL</strong> ücretlidir.";
+      }
+    }
+
+    function renderTreasury() {
+      const box = document.getElementById("treasuryLedger");
+      box.innerHTML = "";
+      if (!state.ownerLedger.length) {
+        box.innerHTML = `<div class="ledger-row"><span>Henüz kasa veya banka çekim işlemi yok.</span><span>0 TL</span></div>`;
+        return;
+      }
+      state.ownerLedger.slice(0, 12).forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "ledger-row";
+        const sign = item.type === "withdraw" ? "-" : "+";
+        div.innerHTML = `<span>${esc(item.text)}</span><strong>${sign}${item.amount} TL</strong>`;
+        box.appendChild(div);
+      });
+    }
+
+    document.getElementById("withdrawBankForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = Math.floor(Number(document.getElementById("withdrawAmountInput").value));
+      const holder = document.getElementById("withdrawHolderInput").value.trim();
+      const iban = document.getElementById("withdrawIbanInput").value.trim().toUpperCase();
+
+      if (!amount || amount <= 0) {
+        alert("Geçerli bir çekim tutarı gir.");
+        return;
+      }
+      if (amount > state.ownerBalanceTL) {
+        alert(`Kurucu kasasında yeterli bakiye yok. Mevcut bakiye: ${state.ownerBalanceTL} TL.`);
+        return;
+      }
+      if (!holder || iban.length < 10) {
+        alert("Lütfen hesap sahibi adını ve geçerli bir IBAN bilgisini gir.");
+        return;
+      }
+
+      state.ownerBalanceTL -= amount;
+      state.ownerBankDetails = { holder, iban };
+      state.ownerLedger.unshift({
+        id: Date.now() + Math.random(),
+        type: "withdraw",
+        text: `Banka Çekimi · ${holder} (${iban})`,
+        amount
+      });
+
+      saveState();
+      updateOwnerUI();
+      renderTreasury();
+      document.getElementById("withdrawAmountInput").value = "";
+      showAppInfo(`${amount} TL tutarındaki çekim kaydı oluşturuldu ve banka hesabına (${iban}) aktarıldı.`);
+      alert(`${amount} TL kurucu kasasından çekildi ve banka hesabına aktarıldı.`);
+    });
+
+    document.getElementById("generateCodeBtn").addEventListener("click", () => {
+      const code = "NIV-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const diamonds = 400;
+      state.customCodes.push({ code, diamonds, price: 100 });
+      saveState();
+      showAppInfo(`Yeni elmas kodu üretildi: ${code} (${diamonds} Elmas / 100 TL karşılığı)`);
+    });
+
+    document.getElementById("requestRefundBtn").addEventListener("click", () => {
+      showAppWarn("Geri ödeme reddedildi: Yanlış alan kişilere ve hatalı işlemlere geri ödeme yapılmayacaktır.");
+    });
+
+    document.getElementById("toggleOwnerBtn").addEventListener("click", () => {
+      state.isOwnerFree = !state.isOwnerFree;
+      saveState();
+      updateOwnerUI();
+      refreshAll();
+    });
+
+    const modeLoginTab = document.getElementById("modeLoginTab");
+    const modeRegisterTab = document.getElementById("modeRegisterTab");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+
+    modeLoginTab.addEventListener("click", () => {
+      modeLoginTab.classList.add("active");
+      modeRegisterTab.classList.remove("active");
+      loginForm.style.display = "block";
+      registerForm.style.display = "none";
+    });
+
+    modeRegisterTab.addEventListener("click", () => {
+      modeRegisterTab.classList.add("active");
+      modeLoginTab.classList.remove("active");
+      registerForm.style.display = "block";
+      loginForm.style.display = "none";
+    });
+
+    const galleryAvatarInput = document.getElementById("galleryAvatarInput");
+    const galleryStoryInput = document.getElementById("galleryStoryInput");
+    const galleryPostMediaInput = document.getElementById("galleryPostMediaInput");
+
+    document.getElementById("pickRegAvatarBtn").addEventListener("click", () => galleryAvatarInput.click());
+
+    galleryAvatarInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingRegAvatar = reader.result;
+        document.getElementById("regAvatarPreview").innerHTML = `<img src="${pendingRegAvatar}" alt="Profil" />`;
+        document.getElementById("regAvatarName").textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+      galleryAvatarInput.value = "";
+    });
+
+    document.getElementById("addStoryBtn").addEventListener("click", () => {
+      if (!getCurrentUser()) return;
+      galleryStoryInput.click();
+    });
+
+    galleryStoryInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      const me = getCurrentUser();
+      if (!file || !me) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const isVideo = file.type.startsWith("video/");
+        state.stories.unshift({
+          id: Date.now(),
+          userId: me.id,
+          author: me.name,
+          type: isVideo ? "video" : "image",
+          caption: `${me.name} galeriden hikâye paylaştı`,
+          mediaUrl: reader.result
+        });
+        saveState();
+        renderStories();
+      };
+      reader.readAsDataURL(file);
+      galleryStoryInput.value = "";
+    });
+
+    document.getElementById("pickPostMediaBtn").addEventListener("click", () => galleryPostMediaInput.click());
+
+    galleryPostMediaInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const isVideo = file.type.startsWith("video/");
+        pendingPostMedia = { type: isVideo ? "video" : "image", url: reader.result };
+        document.getElementById("postMediaLabel").textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+      galleryPostMediaInput.value = "";
+    });
+
+    registerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const gender = document.getElementById("regGender").value;
+      const regErr = document.getElementById("regErr");
+
+      if (!name || !email || !phone) {
+        regErr.textContent = "Lütfen tüm alanları doldur.";
+        return;
+      }
+      if (!email.toLowerCase().endsWith("@gmail.com")) {
+        regErr.textContent = "Geçerli bir @gmail.com adresi gir.";
+        return;
+      }
+      const digits = phone.replace(/\D/g, "");
+      if (digits.length < 10) {
+        regErr.textContent = "En az 10 haneli telefon numarası gir.";
+        return;
+      }
+
+      const newUser = {
+        id: Date.now(),
+        name,
+        email,
+        phone,
+        gender,
+        pref: "Karışık",
+        active: false,
+        avatar: pendingRegAvatar,
+        bio: "Niveri üyesi",
+        followers: 0,
+        freeMonthUntil: 0,
+        publicUnlocked: false,
+        lakeMode: false,
+        followingMe: false,
+        diamonds: 0,
+        giftsReceived: 0
+      };
+
+      state.users.unshift(newUser);
+      state.dmMessages[newUser.id] = [];
+      saveState();
+
+      regErr.textContent = "";
+      registerForm.reset();
+      pendingRegAvatar = "";
+      document.getElementById("regAvatarPreview").innerHTML = "?";
+      document.getElementById("regAvatarName").textContent = "Seçilmedi";
+
+      modeLoginTab.click();
+      document.getElementById("loginContact").value = email;
+      const toast = document.getElementById("authToast");
+      toast.textContent = "Hesabın kalıcı kaydedildi! Şimdi giriş yapabilirsin.";
+      toast.style.display = "block";
+      renderPeople();
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const contact = document.getElementById("loginContact").value.trim().toLowerCase();
+      const loginErr = document.getElementById("loginErr");
+
+      const found = state.users.find(
+        (u) => u.email.toLowerCase() === contact || u.phone.replace(/\D/g, "") === contact.replace(/\D/g, "")
+      );
+
+      if (!found) {
+        loginErr.textContent = "Bu Gmail veya telefon numarasıyla kayıtlı hesap bulunamadı.";
+        return;
+      }
+
+      found.active = true;
+      state.currentUserId = found.id;
+      if (!state.selectedDmUserId || state.selectedDmUserId === found.id) {
+        const other = state.users.find((u) => u.id !== found.id);
+        if (other) state.selectedDmUserId = other.id;
+      }
+      saveState();
+
+      loginErr.textContent = "";
+      document.getElementById("authToast").style.display = "none";
+      showAppScreen();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      const me = getCurrentUser();
+      if (me) me.active = false;
+      state.currentUserId = null;
+      saveState();
+      showAuthScreen();
+    });
+
+    function showAppScreen() {
+      document.getElementById("authView").style.display = "none";
+      document.getElementById("phoneAppView").style.display = "flex";
+      document.getElementById("logoutBtn").style.display = "inline-block";
+      refreshAll();
+    }
+
+    function showAuthScreen() {
+      document.getElementById("phoneAppView").style.display = "none";
+      document.getElementById("authView").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "none";
+      document.getElementById("diamondBadge").textContent = "💎 0 Elmas";
+      renderPeople();
+    }
+
+    const navChat = document.getElementById("navChat");
+    const navDm = document.getElementById("navDm");
+    const navMarket = document.getElementById("navMarket");
+    const navFeed = document.getElementById("navFeed");
+    const chatTab = document.getElementById("chatTab");
+    const dmTab = document.getElementById("dmTab");
+    const marketTab = document.getElementById("marketTab");
+    const feedTab = document.getElementById("feedTab");
+
+    function setActiveTab(tabName) {
+      [navChat, navDm, navMarket, navFeed].forEach((b) => b.classList.remove("active"));
+      chatTab.style.display = "none";
+      dmTab.style.display = "none";
+      marketTab.style.display = "none";
+      feedTab.style.display = "none";
+
+      if (tabName === "chat") {
+        navChat.classList.add("active");
+        chatTab.style.display = "flex";
+      } else if (tabName === "dm") {
+        navDm.classList.add("active");
+        dmTab.style.display = "flex";
+        renderDm();
+      } else if (tabName === "market") {
+        navMarket.classList.add("active");
+        marketTab.style.display = "flex";
+        renderMarket();
+      } else {
+        navFeed.classList.add("active");
+        feedTab.style.display = "flex";
+      }
+    }
+
+    navChat.addEventListener("click", () => setActiveTab("chat"));
+    navDm.addEventListener("click", () => setActiveTab("dm"));
+    navMarket.addEventListener("click", () => setActiveTab("market"));
+    navFeed.addEventListener("click", () => setActiveTab("feed"));
+
+    function renderMarket() {
+      const me = getCurrentUser();
+      const packGrid = document.getElementById("diamondPackGrid");
+      const giftSelect = document.getElementById("giftTargetSelect");
+      const giftGrid = document.getElementById("giftButtonsGrid");
+
+      packGrid.innerHTML = "";
+      DIAMOND_PACKAGES.forEach((pk, idx) => {
+        const card = document.createElement("div");
+        card.className = `pack-card ${idx === DIAMOND_PACKAGES.length - 1 ? "featured" : ""}`;
+        card.innerHTML = `
+          <div class="pack-diamonds">💎 ${pk.diamonds} Elmas</div>
+          <div class="pack-price">${pk.price} TL · Kod: ${pk.code}</div>
+          <button class="btn btn-primary" type="button">Satın Al (${pk.price} TL)</button>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          if (!me) return;
+          me.diamonds = (me.diamonds || 0) + pk.diamonds;
+          recordOwnerIncome(me.name, `${pk.diamonds} Elmas`, pk.price);
+          saveState();
+          refreshAll();
+          showAppInfo(`${pk.diamonds} elmas yüklendi! ${pk.price} TL kurucu kasasına eklendi. (Geri ödeme yapılmaz)`);
+        });
+        packGrid.appendChild(card);
+      });
+
+      const others = state.users.filter((u) => !me || u.id !== me.id);
+      giftSelect.innerHTML = "";
+      others.forEach((o) => {
+        const opt = document.createElement("option");
+        opt.value = o.id;
+        opt.textContent = `${o.name} (${o.gender})`;
+        giftSelect.appendChild(opt);
+      });
+
+      giftGrid.innerHTML = "";
+      GIFTS.forEach((g) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "gift-btn";
+        btn.innerHTML = `<div style="font-size:16px;">${g.emoji}</div><div>${g.name}</div><div style="color:var(--purple-dark);">${g.cost} 💎</div>`;
+        btn.addEventListener("click", () => {
+          if (!me) return;
+          const targetId = Number(giftSelect.value);
+          const recipient = state.users.find((u) => u.id === targetId);
+          if (!recipient || recipient.id === me.id) {
+            showAppWarn("Lütfen geçerli bir alıcı seç.");
+            return;
+          }
+          if ((me.diamonds || 0) < g.cost) {
+            showAppWarn(`Yetersiz elmas! ${g.name} göndermek için ${g.cost} elmas gerekli.`);
+            return;
+          }
+
+          me.diamonds -= g.cost;
+          recipient.diamonds = (recipient.diamonds || 0) + g.cost;
+          recipient.giftsReceived = (recipient.giftsReceived || 0) + 1;
+
+          const giftLine = `${g.emoji} ${me.name}, ${recipient.name} kişisine "${g.name}" (${g.cost} 💎) hediye gönderdi!`;
+          state.chatMessages.push({ who: "Hediye Bildirimi", gender: me.gender, text: giftLine, isGift: true });
+
+          if (!state.dmMessages[recipient.id]) state.dmMessages[recipient.id] = [];
+          state.dmMessages[recipient.id].push({
+            fromMe: false,
+            senderName: me.name,
+            text: `${g.emoji} Sana "${g.name}" hediyesi (${g.cost} 💎) gönderdi!`
+          });
+
+          saveState();
+          refreshAll();
+          showAppInfo(`${recipient.name} kişisine ${g.name} gönderildi. Gönderilen hediyelerde geri ödeme yapılmaz.`);
+        });
+        giftGrid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("redeemCodeForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const me = getCurrentUser();
+      if (!me) return;
+      const input = document.getElementById("diamondCodeInput");
+      const rawCode = input.value.trim().toUpperCase();
+      if (!rawCode) return;
+
+      if (state.redeemedCodes.includes(rawCode)) {
+        showAppWarn("Bu elmas kodu daha önce kullanılmış.");
+        return;
+      }
+
+      const preset = DIAMOND_PACKAGES.find((p) => p.code === rawCode);
+      const customIdx = state.customCodes.findIndex((c) => c.code === rawCode);
+
+      if (preset) {
+        me.diamonds = (me.diamonds || 0) + preset.diamonds;
+        state.redeemedCodes.push(rawCode);
+        recordOwnerIncome(me.name, `Kod (${rawCode}) · ${preset.diamonds} Elmas`, preset.price);
+        input.value = "";
+        saveState();
+        refreshAll();
+        showAppInfo(`${rawCode} kodu eklendi: +${preset.diamonds} elmas hesabına tanımlandı, ${preset.price} TL kurucu kasasına eklendi.`);
+        return;
+      }
+
+      if (customIdx !== -1) {
+        const c = state.customCodes[customIdx];
+        me.diamonds = (me.diamonds || 0) + c.diamonds;
+        state.redeemedCodes.push(rawCode);
+        state.customCodes.splice(customIdx, 1);
+        recordOwnerIncome(me.name, `Özel Kod (${rawCode}) · ${c.diamonds} Elmas`, c.price);
+        input.value = "";
+        saveState();
+        refreshAll();
+        showAppInfo(`${rawCode} kodu eklendi: +${c.diamonds} elmas tanımlandı, ${c.price} TL kurucu kasasına eklendi.`);
+        return;
+      }
+
+      showAppWarn("Geçersiz elmas kodu girdin.");
+    });
+
+    document.getElementById("sim500Btn").addEventListener("click", () => {
+      const me = getCurrentUser();
+      if (!me) return;
+      me.followers += 100;
+      checkAndGrant500FreeMonth(me);
+      saveState();
+      refreshAll();
+    });
+
+    document.getElementById("togglePublic500Btn").addEventListener("click", () => {
+      const me = getCurrentUser();
+      if (!me || me.followers < 500) return;
+      me.publicUnlocked = !me.publicUnlocked;
+      if (!me.publicUnlocked) me.lakeMode = false;
+      saveState();
+      refreshAll();
+    });
+
+    document.getElementById("toggleLakeModeBtn").addEventListener("click", () => {
+      const me = getCurrentUser();
+      if (!me || me.followers < 500 || !me.publicUnlocked) return;
+      me.lakeMode = !me.lakeMode;
+      saveState();
+      refreshAll();
+    });
+
+    const prefModal = document.getElementById("prefModal");
+    document.getElementById("openPrefModalBtn").addEventListener("click", () => {
+      const me = getCurrentUser();
+      selectedModalPref = me ? me.pref : "Karışık";
+      document.querySelectorAll(".choice-btn").forEach((b) => {
+        b.classList.toggle("selected", b.dataset.pref === selectedModalPref);
+      });
+      updateOwnerUI();
+      prefModal.style.display = "grid";
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      prefModal.style.display = "none";
+    });
+
+    document.querySelectorAll(".choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedModalPref = btn.dataset.pref;
+        document.querySelectorAll(".choice-btn").forEach((b) => {
+          b.classList.toggle("selected", b.dataset.pref === selectedModalPref);
+        });
+      });
+    });
+
+    document.getElementById("confirmPrefBtn").addEventListener("click", () => {
+      const me = getCurrentUser();
+      if (me) me.pref = selectedModalPref;
+      saveState();
+      prefModal.style.display = "none";
+      refreshAll();
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const me = getCurrentUser();
+      if (!me) return;
+      const input = document.getElementById("chatText");
+      const val = input.value.trim();
+      if (!val) return;
+      state.chatMessages.push({ who: `${me.name} (${me.gender})`, gender: me.gender, text: val });
+      saveState();
+      input.value = "";
+      renderChat();
+    });
+
+    document.getElementById("dmForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const me = getCurrentUser();
+      if (!me) return;
+      const target = state.users.find((u) => u.id === state.selectedDmUserId);
+      if (!target || target.id === me.id) return;
+      const input = document.getElementById("dmText");
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.dmMessages[target.id]) state.dmMessages[target.id] = [];
+      state.dmMessages[target.id].push({ fromMe: true, senderName: me.name, text: val });
+      saveState();
+      input.value = "";
+      renderDm();
+    });
+
+    document.getElementById("postForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const me = getCurrentUser();
+      if (!me) return;
+      const input = document.getElementById("postText");
+      const val = input.value.trim();
+      if (!val && !pendingPostMedia) return;
+      state.posts.unshift({
+        id: Date.now(),
+        userId: me.id,
+        author: me.name,
+        gender: me.gender,
+        text: val,
+        mediaType: pendingPostMedia ? pendingPostMedia.type : "",
+        mediaUrl: pendingPostMedia ? pendingPostMedia.url : "",
+        likes: 0
+      });
+      saveState();
+      input.value = "";
+      pendingPostMedia = null;
+      document.getElementById("postMediaLabel").textContent = "Seçilmedi";
+      renderFeed();
+    });
+
+    function renderStories() {
+      const bar = document.getElementById("storyBar");
+      bar.innerHTML = "";
+
+      const addDiv = document.createElement("div");
+      addDiv.className = "story-item";
+      addDiv.innerHTML = `<div class="story-ring add-ring"><div class="story-inner">+</div></div><div class="story-label">Ekle</div>`;
+      addDiv.addEventListener("click", () => {
+        if (!getCurrentUser()) return;
+        galleryStoryInput.click();
+      });
+      bar.appendChild(addDiv);
+
+      state.stories.forEach((st) => {
+        const item = document.createElement("div");
+        item.className = "story-item";
+
+        let thumb = esc(st.author.charAt(0).toUpperCase());
+        if (st.type === "image" && st.mediaUrl) thumb = `<img src="${st.mediaUrl}" alt="Story" />`;
+        else if (st.type === "video") thumb = "▶";
+
+        item.innerHTML = `<div class="story-ring"><div class="story-inner">${thumb}</div></div><div class="story-label">${esc(st.author)}</div>`;
+        item.addEventListener("click", () => openStoryViewer(st));
+        bar.appendChild(item);
+      });
+    }
+
+    function openStoryViewer(st) {
+      const modal = document.getElementById("storyModal");
+      const title = document.getElementById("storyViewerTitle");
+      const container = document.getElementById("storyViewerContainer");
+      title.textContent = `${st.author} · Hikâye`;
+
+      if (st.type === "image") {
+        container.innerHTML = `<img class="story-viewer-media" src="${st.mediaUrl}" alt="Hikaye" /><p style="margin:0;">${esc(st.caption)}</p>`;
+      } else if (st.type === "video") {
+        container.innerHTML = `<video class="story-viewer-media" src="${st.mediaUrl}" controls autoplay></video><p style="margin:0;">${esc(st.caption)}</p>`;
+      } else {
+        container.innerHTML = `<div class="open-box" style="margin-top:10px; font-size:13.5px;">${esc(st.caption)}</div>`;
+      }
+      modal.style.display = "grid";
+    }
+
+    document.getElementById("closeStoryModalBtn").addEventListener("click", () => {
+      document.getElementById("storyModal").style.display = "none";
+      document.getElementById("storyViewerContainer").innerHTML = "";
+    });
+
+    function renderChat() {
+      const me = getCurrentUser();
+      const box = document.getElementById("chatStream");
+      box.innerHTML = "";
+      const activePref = me ? me.pref : "Karışık";
+
+      const visibleMsgs = state.chatMessages.filter((m) => {
+        if (m.isGift) return true;
+        if (activePref === "Karışık") return true;
+        if (activePref === "Sadece Kız") return m.gender === "Kadın";
+        if (activePref === "Sadece Erkek") return m.gender === "Erkek";
+        return true;
+      });
+
+      visibleMsgs.forEach((m) => {
+        const div = document.createElement("div");
+        const mine = me && m.who.startsWith(me.name + " ");
+        div.className = `bubble ${mine ? "mine" : ""} ${m.isGift ? "gift-bubble" : ""}`;
+        div.innerHTML = `<div class="bubble-who">${esc(m.who)}</div><div>${esc(m.text)}</div>`;
+        box.appendChild(div);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderDm() {
+      const me = getCurrentUser();
+      const bar = document.getElementById("dmContactBar");
+      const stream = document.getElementById("dmStream");
+      bar.innerHTML = "";
+      stream.innerHTML = "";
+
+      const others = state.users.filter((u) => !me || u.id !== me.id);
+      if (!others.length) return;
+
+      if (!others.some((o) => o.id === state.selectedDmUserId)) {
+        state.selectedDmUserId = others[0].id;
+      }
+
+      others.forEach((o) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `dm-chip ${o.id === state.selectedDmUserId ? "selected" : ""}`;
+        chip.textContent = o.name;
+        chip.addEventListener("click", () => {
+          state.selectedDmUserId = o.id;
+          saveState();
+          renderDm();
+        });
+        bar.appendChild(chip);
+      });
+
+      const msgs = state.dmMessages[state.selectedDmUserId] || [];
+      const target = others.find((o) => o.id === state.selectedDmUserId);
+
+      if (!msgs.length) {
+        stream.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; margin:auto;">${esc(target ? target.name : "Kişi")} ile henüz özel mesaj yok.</div>`;
+        return;
+      }
+
+      msgs.forEach((m) => {
+        const div = document.createElement("div");
+        div.className = `bubble ${m.fromMe ? "mine" : ""}`;
+        div.innerHTML = `<div class="bubble-who">${esc(m.fromMe ? (me ? me.name : "Ben") : m.senderName)}</div><div>${esc(m.text)}</div>`;
+        stream.appendChild(div);
+      });
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function renderFeed() {
+      const list = document.getElementById("feedList");
+      list.innerHTML = "";
+
+      state.posts.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "feed-card";
+
+        let mediaHtml = "";
+        if (p.mediaType === "image" && p.mediaUrl) mediaHtml = `<img class="feed-media" src="${p.mediaUrl}" alt="Paylaşım" />`;
+        else if (p.mediaType === "video" && p.mediaUrl) mediaHtml = `<video class="feed-media" src="${p.mediaUrl}" controls></video>`;
+
+        card.innerHTML = `
+          <div class="feed-head"><span class="feed-author">${esc(p.author)} · ${esc(p.gender)}</span><span>Açık Paylaşım</span></div>
+          ${p.text ? `<div class="feed-text">${esc(p.text)}</div>` : ""}
+          ${mediaHtml}
+          <button class="like-btn" type="button">Beğen (${p.likes})</button>
+        `;
+        card.querySelector(".like-btn").addEventListener("click", () => {
+          p.likes += 1;
+          saveState();
+          renderFeed();
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function buildPersonCard(u) {
+      const me = getCurrentUser();
+      const isMe = me && u.id === me.id;
+      const card = document.createElement("div");
+      card.className = "person-card";
+
+      const avatarContent = u.avatar ? `<img src="${u.avatar}" alt="${esc(u.name)}" />` : esc(u.name.charAt(0).toUpperCase());
+      const remDays = getRemainingFreeDays(u);
+      const promoText = remDays > 0 ? `500+ Takipçi · ${remDays} Gün Ücretsiz` : `${u.followers} Takipçi`;
+
+      let actionHtml = "";
+      if (!isMe) {
+        actionHtml = `
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary follow-btn" type="button">${u.followingMe ? "Takip Ediliyor" : "Takip Et"}</button>
+            <button class="btn btn-soft dm-open-btn" type="button">Özel Mesaj</button>
+            <button class="btn btn-paid gift-quick-btn" type="button">Hediye Gönder</button>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="person-top">
+          <div class="person-id">
+            <div class="person-avatar">${avatarContent}</div>
+            <div>
+              <div class="person-name">${esc(u.name)}</div>
+              <div style="font-size:11px; color:var(--muted);">${esc(u.gender)} · ${esc(promoText)}</div>
+            </div>
+          </div>
+          <span class="status-dot ${u.active ? "online" : "offline"}">${u.active ? "Aktif" : "Çevrimdışı"}</span>
+        </div>
+        <div class="open-box">
+          <strong>💎 ${u.diamonds || 0} Elmas</strong> · 🎁 ${u.giftsReceived || 0} Hediye<br/>
+          Tercih: ${esc(u.pref)} · Hakkında: ${esc(u.bio)}<br/>
+          <span style="color:var(--muted);">Gmail ve telefon numarası gizli tutulur.</span>
+        </div>
+        ${actionHtml}
+      `;
+
+      const followBtn = card.querySelector(".follow-btn");
+      if (followBtn) {
+        followBtn.addEventListener("click", () => {
+          u.followingMe = !u.followingMe;
+          u.followers = Math.max(0, u.followers + (u.followingMe ? 1 : -1));
+          checkAndGrant500FreeMonth(u);
+          saveState();
+          refreshAll();
+        });
+      }
+
+      const dmBtn = card.querySelector(".dm-open-btn");
+      if (dmBtn) {
+        dmBtn.addEventListener("click", () => {
+          state.selectedDmUserId = u.id;
+          saveState();
+          setActiveTab("dm");
+        });
+      }
+
+      const giftBtn = card.querySelector(".gift-quick-btn");
+      if (giftBtn) {
+        giftBtn.addEventListener("click", () => {
+          setActiveTab("market");
+          renderMarket();
+          const sel = document.getElementById("giftTargetSelect");
+          if (sel) sel.value = String(u.id);
+        });
+      }
+
+      return card;
+    }
+
+    function renderPeople() {
+      const activeGrid = document.getElementById("activePeopleGrid");
+      const regGrid = document.getElementById("registeredPeopleGrid");
+      const activeList = state.users.filter((u) => u.active);
+
+      document.getElementById("activeCount").textContent = `${activeList.length} Aktif`;
+      document.getElementById("registeredCount").textContent = `${state.users.length} Kayıtlı`;
+
+      activeGrid.innerHTML = "";
+      activeList.forEach((u) => activeGrid.appendChild(buildPersonCard(u)));
+
+      regGrid.innerHTML = "";
+      state.users.forEach((u) => regGrid.appendChild(buildPersonCard(u)));
+    }
+
+    function refreshAll() {
+      const me = getCurrentUser();
+      if (me) {
+        const hasFreeMonth = checkAndGrant500FreeMonth(me);
+        const remDays = getRemainingFreeDays(me);
+        const myDiamonds = me.diamonds || 0;
+
+        document.getElementById("diamondBadge").textContent = `💎 ${myDiamonds} Elmas`;
+        document.getElementById("meSummary").textContent = `${me.name} (${me.gender})`;
+        document.getElementById("meFollowerInfo").textContent = hasFreeMonth
+          ? `Takipçi: ${me.followers} · 1 Ay Ücretsiz (${remDays}g) · 💎 ${myDiamonds}`
+          : `Takipçi: ${me.followers}/500 · 💎 ${myDiamonds} Elmas`;
+
+        const mini = document.getElementById("meMiniAvatar");
+        mini.innerHTML = me.avatar ? `<img src="${me.avatar}" alt="Ben" />` : esc(me.name.charAt(0).toUpperCase());
+
+        const freePref = isPrefChangeFreeForUser(me);
+        document.getElementById("prefDesc").innerHTML = freePref
+          ? `Tercih: <strong>${esc(me.pref)}</strong> (Bu hesap için ücretsiz). Hatalı işlemlerde geri ödeme yapılmaz.`
+          : `Tercih: <strong>${esc(me.pref)}</strong> (Sadece Kız/Erkek 49 TL). Hatalı işlemlerde geri ödeme yapılmaz.`;
+
+        const canPublic = me.followers >= 500;
+        const pubBtn = document.getElementById("togglePublic500Btn");
+        const lakeBtn = document.getElementById("toggleLakeModeBtn");
+        const statusEl = document.getElementById("public500Status");
+
+        pubBtn.disabled = !canPublic;
+        pubBtn.textContent = me.publicUnlocked ? "Herkese Aç: Açık" : "Herkese Aç: Kapalı";
+
+        lakeBtn.disabled = !(canPublic && me.publicUnlocked);
+        lakeBtn.textContent = me.lakeMode ? "Gölünce: Açık" : "Gölünce: Kapalı";
+
+        if (!canPublic) {
+          statusEl.textContent = `500 takipçide 1 ay ücretsiz (${me.followers}/500)`;
+        } else {
+          statusEl.textContent = `500+ takipçi: 1 ay ücretsiz (${remDays}g)${me.lakeMode ? " · Gölünce açık" : ""}`;
+        }
+      }
+
+      if (state.ownerBankDetails) {
+        if (state.ownerBankDetails.holder) {
+          document.getElementById("withdrawHolderInput").value = state.ownerBankDetails.holder;
+        }
+        if (state.ownerBankDetails.iban) {
+          document.getElementById("withdrawIbanInput").value = state.ownerBankDetails.iban;
+        }
+      }
+
+      updateOwnerUI();
+      renderTreasury();
+      renderStories();
+      renderChat();
+      renderDm();
+      renderMarket();
+      renderFeed();
+      renderPeople();
+    }
+
+    function esc(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    if (getCurrentUser()) {
+      showAppScreen();
+    } else {
+      showAuthScreen();
+      renderPeople();
+      renderTreasury();
+      if (state.ownerBankDetails) {
+        if (state.ownerBankDetails.holder) document.getElementById("withdrawHolderInput").value = state.ownerBankDetails.holder;
+        if (state.ownerBankDetails.iban) document.getElementById("withdrawIbanInput").value = state.ownerBankDetails.iban;
+      }
+      updateOwnerUI();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Vole",
+  "description": "Vole spor haberleri, canlı skorlar ve maç sohbeti uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
